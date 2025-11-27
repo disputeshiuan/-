@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大阪關西家庭旅行小工具</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Custom Japanese Minimalist Theme */
+        :root {
+            --color-primary: #005088; /* Deep Teal/Navy */
+            --color-secondary: #FFC300; /* Accent Yellow */
+            --color-background: #f8f9fa; /* Warm Off-White */
+            --color-text: #333333;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+        }
+        .app-shell {
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        /* Mobile-First Tabs */
+        .tab-button {
+            transition: all 0.3s;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+        }
+        .tab-button.active {
+            color: var(--color-primary);
+            border-bottom: 3px solid var(--color-primary);
+        }
+
+        /* Card Colors */
+        .card-sightseeing { border-left: 5px solid #10b981; /* Green */ }
+        .card-food { border-left: 5px solid #ef4444; /* Red/Food */ }
+        .card-move { border-left: 5px solid #3b82f6; /* Blue/Move */ }
+        .card-info { border-left: 5px solid #f97316; /* Orange/Info */ }
+        
+        /* Custom Highlights/Labels */
+        .highlight-must-eat { background-color: #fef3c7; color: #b45309; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .highlight-must-buy { background-color: #d1fae5; color: #065f46; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .highlight-booking { background-color: #bfdbfe; color: #1d4ed8; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .highlight-story { color: var(--color-primary); font-style: italic; font-size: 0.9rem; margin-top: 8px; border-top: 1px dashed #e5e7eb; padding-top: 8px; }
+
+        /* Navigation Button Style */
+        .nav-button {
+            background-color: var(--color-primary);
+            color: white;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 80, 136, 0.4);
+        }
+        .nav-button:hover {
+            background-color: #003d66;
+        }
+
+        /* Responsive Weather Icon Placeholder */
+        .weather-icon {
+            font-size: 1.5rem;
+            color: #FFC300;
+        }
+
+        /* Budget Table Styling */
+        .budget-table th {
+            background-color: var(--color-primary);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-0 sm:p-4">
+    <div class="app-shell rounded-xl shadow-2xl">
+        
+        <!-- Header -->
+        <header class="bg-white p-4 sticky top-0 z-10 border-b-4 border-b-[var(--color-primary)]">
+            <h1 class="text-3xl font-bold text-[var(--color-primary)]">
+                <i class="fa-solid fa-plane-departure mr-2"></i> 大阪家庭旅行小工具
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">1/6 - 1/16 | 天下茶屋基地</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="flex justify-around bg-white border-b sticky top-[72px] sm:top-[72px] z-10">
+            <button class="tab-button active p-3 text-center flex-1" onclick="showTab('itinerary')">
+                <i class="fa-solid fa-calendar-days mr-1"></i> 行程
+            </button>
+            <button class="tab-button p-3 text-center flex-1" onclick="showTab('tools')">
+                <i class="fa-solid fa-toolbox mr-1"></i> 工具
+            </button>
+            <button class="tab-button p-3 text-center flex-1" onclick="showTab('budget')">
+                <i class="fa-solid fa-calculator mr-1"></i> 預算
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="p-4" id="app-content">
+            <!-- Itinerary Tab -->
+            <div id="itinerary" class="tab-content">
+                <div id="itinerary-list">
+                    <!-- Cards will be injected here -->
+                    <p class="text-center text-gray-500 mt-10">載入行程中...</p>
+                </div>
+            </div>
+
+            <!-- Tools Tab -->
+            <div id="tools" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-[var(--color-primary)]"><i class="fa-solid fa-file-circle-check mr-2"></i>重要資訊</h2>
+                
+                <section class="mb-6 p-4 rounded-lg shadow-md card-info">
+                    <h3 class="text-xl font-semibold mb-2">航班資訊</h3>
+                    <ul class="list-disc pl-5 text-sm space-y-1">
+                        <li>**去程 (1/6):** TPE 桃園 15:25 → KIX 關西 19:00 (MMO 940)</li>
+                        <li>**回程 (1/16):** KIX 關西 13:25 → TPE 桃園 17:55 (MMO 27)</li>
+                        <li>**預計退房/出發:** 1/16 10:00 退房，11:00 需從天下茶屋出發。</li>
+                        <li class="highlight-booking">**重要預約代號：** 託運行李限制請預先確認！</li>
+                    </ul>
+                </section>
+
+                <section class="mb-6 p-4 rounded-lg shadow-md card-info">
+                    <h3 class="text-xl font-semibold mb-2">住宿資訊</h3>
+                    <p class="text-sm mb-1">**類型：** Airbnb (已付清)</p>
+                    <p class="text-sm mb-1">**地點：** 大阪府大阪市西成區天下茶屋 1丁目 29-4</p>
+                    <p class="text-sm mb-1">**交通：** 南海電鐵/地鐵 **天下茶屋站**</p>
+                    <p class="text-sm highlight-booking mt-2">**重要預約代號：** 請查看房東提供的入住密碼/門鎖代號。</p>
+                </section>
+
+                <section class="mb-6 p-4 rounded-lg shadow-md card-info">
+                    <h3 class="text-xl font-semibold mb-2">緊急聯絡電話</h3>
+                    <ul class="list-disc pl-5 text-sm space-y-1">
+                        <li>**日本報警 (警察局):** 110</li>
+                        <li>**日本救護/火警 (消防局):** 119</li>
+                        <li>**駐大阪辦事處 (TPE):** +81-6-6120-2222</li>
+                        <li>**房東電話：** 請填寫您房東的聯絡電話。</li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- Budget Tab -->
+            <div id="budget" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-[var(--color-primary)]"><i class="fa-solid fa-coins mr-2"></i>記帳/預算表</h2>
+                <div class="overflow-x-auto shadow-md rounded-lg">
+                    <table class="w-full text-sm text-left budget-table">
+                        <thead class="text-xs uppercase">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 rounded-tl-lg">項目</th>
+                                <th scope="col" class="px-6 py-3">預算 (TWD)</th>
+                                <th scope="col" class="px-6 py-3">支出 (TWD)</th>
+                                <th scope="col" class="px-6 py-3 rounded-tr-lg">備註</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b">
+                                <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">機票/住宿 (已付)</th>
+                                <td class="px-6 py-4">40,720 (參考)</td>
+                                <td class="px-6 py-4">40,720</td>
+                                <td class="px-6 py-4">媽媽/爸爸信用卡付清</td>
+                            </tr>
+                            <tr class="bg-gray-50 border-b">
+                                <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">交通周遊券</th>
+                                <td class="px-6 py-4">6,000</td>
+                                <td class="px-6 py-4"></td>
+                                <td class="px-6 py-4">OAP 2日 + JR Pass 3日</td>
+                            </tr>
+                            <tr class="bg-white border-b">
+                                <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">餐飲/零用 (10天)</th>
+                                <td class="px-6 py-4">45,000</td>
+                                <td class="px-6 py-4"></td>
+                                <td class="px-6 py-4">¥20,000/人 (估計)</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">購物/門票</th>
+                                <td class="px-6 py-4">無上限</td>
+                                <td class="px-6 py-4"></td>
+                                <td class="px-6 py-4">含USJ/模型周邊</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6">
+                    <h3 class="text-xl font-semibold mb-2">記帳區 (手動輸入)</h3>
+                    <input type="text" placeholder="輸入項目 (e.g., 午餐-串炸)" class="w-full p-2 border rounded-lg mb-2">
+                    <input type="number" placeholder="輸入金額 (日圓)" class="w-full p-2 border rounded-lg mb-2">
+                    <button class="w-full py-2 bg-[var(--color-secondary)] text-white font-bold rounded-lg hover:bg-yellow-600 transition duration-200">
+                        <i class="fa-solid fa-plus mr-1"></i> 新增支出
+                    </button>
+                    <p class="text-sm text-gray-500 mt-3 text-center">（此為靜態模板，需部署後手動添加數據功能）</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data Structure for the Itinerary
+        const itineraryData = [
+            {
+                date: "1/6 (二)", day: "Day 1", icon: "fa-plane-arrival", city: "大阪",
+                items: [
+                    { type: "移動", location: "桃園機場 (TPE) → 關西機場 (KIX)", time: "15:25", notes: "MMO 940 航班。記得填 Visit Japan Web。", nav: false },
+                    { type: "移動", location: "KIX → 天下茶屋 Airbnb", time: "19:00", notes: "搭乘南海電鐵空港急行直達天下茶屋站。", nav: true },
+                    { type: "景點", location: "心齋橋筋商店街", time: "20:00", notes: "晚餐前快速逛街，購買 SIM 卡等必需品。", nav: true },
+                    { type: "吃喝", location: "道頓堀 / 炭火燒吉次", time: "21:30", notes: "欣賞跑跑人招牌，享用**必吃美食**：炭火燒吉次。", nav: true },
+                ]
+            },
+            {
+                date: "1/7 (三)", day: "Day 2", icon: "fa-ticket", city: "大阪 (OAP Day 1)",
+                items: [
+                    { type: "景點", location: "大阪城天守閣", time: "09:30", notes: "OAP免費入場，了解豐臣秀吉歷史。", nav: true },
+                    { type: "景點", location: "西之丸庭園", time: "11:00", notes: "OAP免費，適合散步拍照，是賞櫻熱點。", nav: true },
+                    { type: "景點", location: "海洋堂手辦模型館", time: "12:30", notes: "OAP免費。必買伴手禮：限定版盒玩。", nav: true, highlight: "必買伴手禮" },
+                    { type: "吃喝", location: "午餐 (大阪城周邊)", time: "13:30", notes: "可選擇在 Miraiza 大阪城周邊用餐。", nav: false },
+                    { type: "景點", location: "四天王寺", time: "15:00", notes: "OAP免費參觀金堂、五重塔。莊重古老的寺廟。", nav: true },
+                    { type: "景點", location: "大阪城水上巴士", time: "17:00", notes: "OAP免費。從水面欣賞大阪城。", nav: true },
+                    { type: "吃喝", location: "晚餐 (道頓堀或難波)", time: "19:00", notes: "可品嚐**必吃美食**：大阪燒或壽喜燒。", nav: true },
+                ]
+            },
+            {
+                date: "1/8 (四)", day: "Day 3", icon: "fa-ticket", city: "大阪 (OAP Day 2)",
+                items: [
+                    { type: "景點", location: "天王寺動物園", time: "09:30", notes: "OAP免費。適合家庭遊覽。", nav: true },
+                    { type: "景點", location: "TOWER SLIDER 溜滑梯", time: "11:00", notes: "自費項目 (不在OAP內)。高60公尺，斜度30度的巨型溜滑梯。", nav: true, highlight: "必玩項目" },
+                    { type: "景點", location: "通天閣展望台 / 天望樂園", time: "12:30", notes: "OAP免費。展望台排隊時間可能較久，天望樂園需加價。", nav: true },
+                    { type: "吃喝", location: "午餐 (新世界本通商店街)", time: "14:00", notes: "必吃美食：**串炸**！注意醬汁不可二次沾取。", nav: true, highlight: "必吃美食" },
+                    { type: "景點", location: "帆船型觀光船聖瑪麗亞號", time: "16:00", notes: "OAP免費。遊覽大阪港灣一圈。", nav: true },
+                    { type: "景點", location: "天保山大摩天輪", time: "17:30", notes: "OAP免費。可選擇透明車廂欣賞海灣風景。", nav: true },
+                    { type: "景點", location: "道頓堀水上觀光船", time: "19:30", notes: "OAP免費。乘船穿梭於道頓堀川，感受霓虹夜景。", nav: true },
+                ]
+            },
+            {
+                date: "1/9 (五)", day: "Day 4", icon: "fa-shopping-bag", city: "大阪 (購物日)",
+                items: [
+                    { type: "吃喝", location: "木津市場 (Kizu Market)", time: "09:00", notes: "約 75 家商店，可在此吃早餐或購買**必買伴手禮**。", nav: true, highlight: "必買伴手禮" },
+                    { type: "景點", location: "難波八阪神社", time: "11:00", notes: "巨大的獅子頭造型神社，非常獨特。", nav: true },
+                    { type: "逛街", location: "日本橋電器街 (Denden Town)", time: "13:00", notes: "集中逛駿河屋、VOLKS、MASHIL SPOT 等模型和動漫周邊店。", nav: true, highlight: "必逛區域" },
+                    { type: "吃喝", location: "晚餐 (難波/心齋橋)", time: "19:00", notes: "試試看您清單上的**必吃美食**：關東煮或拉麵。", nav: true },
+                ]
+            },
+            {
+                date: "1/10 (六)", day: "Day 5", icon: "fa-utensils", city: "大阪 (美食自由日)",
+                items: [
+                    { type: "吃喝", location: "黑門市場 (Kuromon Market)", time: "10:00", notes: "必吃美食：新鮮海鮮、烤和牛、河豚料理 (冬季)。", nav: true, highlight: "必吃美食" },
+                    { type: "逛街", location: "業務超市 / 難波周邊", time: "13:00", notes: "購買零食、飲料、當地特色調味料等。", nav: true },
+                    { type: "吃喝", location: "日本橋串炸 (難波南海通店)", time: "18:00", notes: "回味大阪串炸的美味。", nav: true },
+                    { type: "備註", location: "自由活動日", time: "全日", notes: "可休息、看電影或補足未完成的購物清單。", nav: false },
+                ]
+            },
+            {
+                date: "1/11 (日)", day: "Day 6", icon: "fa-mountain-sun", city: "箕面 (自然人少)",
+                items: [
+                    { type: "移動", location: "天下茶屋 → 箕面萱野站", time: "09:00", notes: "搭地鐵至梅田，轉御堂筋線/北大阪急行線至箕面萱野站。", nav: false },
+                    { type: "移動", location: "箕面萱野站 → 勝尾寺", time: "10:00", notes: "搭乘阪急巴士直達。**重要預約代號：** 請務必確認巴士時刻表！", nav: false, highlight: "重要預約代號" },
+                    { type: "景點", location: "勝尾寺", time: "10:30", notes: "參觀滿山遍野的達摩不倒翁，祈求勝運。", nav: true },
+                    { type: "景點", location: "箕面山瀧安寺 / 箕面瀑布", time: "14:00", notes: "沿瀧道健行。必吃美食：紅葉天婦羅。", nav: true, highlight: "必吃美食" },
+                    { type: "逛街", location: "梅田站周邊 (MINDA/RAKE)", time: "18:00", notes: "晚餐前在梅田進行小範圍逛街。", nav: true },
+                ]
+            },
+            {
+                date: "1/12 (一)", day: "Day 7", icon: "fa-torii-gate", city: "京都 (JR Pass Day 1)",
+                items: [
+                    { type: "移動", location: "大阪 → 京都", time: "08:30", notes: "搭 JR 新快速前往京都站 (JR Pass 啟用 Day 1)。", nav: false },
+                    { type: "景點", location: "伏見稻荷大社", time: "10:00", notes: "壯觀的千本鳥居。建議盡早上山避開人潮。", nav: true },
+                    { type: "景點", location: "金閣寺 (鹿苑寺)", time: "13:00", notes: "日本經典地標，欣賞金碧輝煌的舍利殿。", nav: true },
+                    { type: "景點", location: "清水寺", time: "15:00", notes: "世界遺產。從清水寺步行 5 分鐘到三年坂、二年坂。", nav: true },
+                    { type: "逛街", location: "二年坂/三年坂", time: "16:30", notes: "京都傳統石板路商店街，必買伴手禮：生八橋。", nav: true, highlight: "必買伴手禮" },
+                    { type: "吃喝", location: "晚餐 (祇園/河原町)", time: "19:00", notes: "可嘗試**必吃美食**：湯豆腐或拉麵。", nav: true, highlight: "必吃美食" },
+                ]
+            },
+            {
+                date: "1/13 (二)", day: "Day 8", icon: "fa-ship", city: "和歌山 (JR Pass Day 2)",
+                items: [
+                    { type: "移動", location: "大阪 → 和歌山市", time: "08:30", notes: "JR Pass Day 2。搭 JR 紀州路快速前往和歌山。", nav: false },
+                    { type: "景點", location: "和歌山城", time: "10:00", notes: "參觀和歌山縣地標。周邊公園環境清幽。", nav: true },
+                    { type: "吃喝", location: "黑潮市場 (Kuroshio Market)", time: "13:00", notes: "必看：鮪魚解體秀。必吃美食：海鮮丼。", nav: true, highlight: "必吃美食" },
+                    { type: "逛街", location: "和歌山站/Mio百貨", time: "16:00", notes: "回大阪前逛逛和歌山站周邊商場。", nav: true },
+                    { type: "吃喝", location: "晚餐 (大阪市區)", time: "19:30", notes: "推薦嘗試濃郁的**和歌山拉麵**。", nav: true },
+                ]
+            },
+            {
+                date: "1/14 (三)", day: "Day 9", icon: "fa-paw", city: "奈良 & 宇治 (JR Pass Day 3)",
+                items: [
+                    { type: "移動", location: "大阪 → 奈良", time: "08:00", notes: "搭近鐵線直達奈良站。", nav: false },
+                    { type: "景點", location: "東大寺 / 奈良公園 / 興福寺", time: "09:00", notes: "OAP免費。參觀大佛，與小鹿互動。**必吃美食：** 中谷堂麻糬 (Mochi)。", nav: true, highlight: "必吃美食" },
+                    { type: "景點", location: "春日大社", time: "11:30", notes: "3000座石燈籠。水谷茶屋可作午餐。", nav: true },
+                    { type: "移動", location: "奈良 → 宇治", time: "14:00", notes: "搭 JR 或近鐵轉京阪線前往宇治。", nav: false },
+                    { type: "景點", location: "平等院 (Byodo-in)", time: "15:30", notes: "世界遺產，鳳凰堂是日本 10 圓硬幣圖案。", nav: true },
+                    { type: "吃喝", location: "宇治抹茶甜點", time: "17:00", notes: "必吃美食：中村藤吉/伊藤久右衛門的抹茶聖代。", nav: true, highlight: "必吃美食" },
+                ]
+            },
+            {
+                date: "1/15 (四)", day: "Day 10", icon: "fa-redo", city: "大阪 (備用日)",
+                items: [
+                    { type: "景點", location: "大阪生活今昔館", time: "10:00", notes: "了解舊時大阪生活，可體驗和服。", nav: true },
+                    { type: "景點", location: "梅田 HEPS FIVE 摩天輪", time: "12:00", notes: "在梅田商圈上方欣賞城市景觀。", nav: true },
+                    { type: "備註", location: "最終備案日", time: "全日", notes: "用來補足前面未完成的景點或購物清單。", nav: false },
+                    { type: "吃喝", location: "晚餐 (豪華收尾)", time: "19:00", notes: "推薦享用**神戶牛**燒肉，為旅程畫上句號。", nav: true, highlight: "必吃美食" },
+                ]
+            },
+            {
+                date: "1/16 (五)", day: "Day 11", icon: "fa-plane-departure", city: "賦歸",
+                items: [
+                    { type: "移動", location: "天下茶屋 Airbnb → KIX", time: "11:00", notes: "搭乘南海電鐵空港急行。確保 12:00 前抵達機場。", nav: false },
+                    { type: "備註", location: "機場辦理登機", time: "12:00", notes: "13:25 航班起飛 (MMO 27)。", nav: false },
+                ]
+            }
+        ];
+
+        // --- Core Functions ---
+
+        // Function to simulate getting weather (real API not available in this environment)
+        function getWeather(location) {
+            // Placeholder: Generates random weather for demo purposes
+            const weatherList = [
+                { status: "晴朗", temp: "5°C/10°C", icon: "fa-sun text-yellow-500" },
+                { status: "多雲", temp: "3°C/8°C", icon: "fa-cloud text-gray-400" },
+                { status: "陰天", temp: "2°C/7°C", icon: "fa-cloud-meatball text-gray-500" },
+            ];
+            const randomIndex = Math.floor(Math.random() * weatherList.length);
+            return weatherList[randomIndex];
+        }
+
+        // Function to generate Google Maps Navigation Link for self-driving/walking
+        function getMapLink(location) {
+            const encodedLocation = encodeURIComponent(location + ", 日本");
+            return `https://www.google.com/maps/dir/?api=1&destination=${encodedLocation}`;
+        }
+
+        // Function to simulate LLM analysis and add highlight tags
+        function simulateLLMNotes(notes) {
+            let processedNotes = notes;
+            
+            // 1. Highlight Must-Eat
+            if (notes.includes("必吃美食") || notes.includes("串炸") || notes.includes("神戶牛") || notes.includes("海鮮丼") || notes.includes("壽喜燒")) {
+                processedNotes = processedNotes.replace(/必吃美食/g, `<span class="highlight-must-eat">必吃美食</span>`);
+            }
+             // 2. Highlight Must-Buy
+            if (notes.includes("必買伴手禮") || notes.includes("限定版盒玩") || notes.includes("生八橋") || notes.includes("紅葉天婦羅")) {
+                processedNotes = processedNotes = processedNotes.replace(/必買伴手禮/g, `<span class="highlight-must-buy">必買伴手禮</span>`);
+            }
+            // 3. Highlight Booking/Important Code
+            if (notes.includes("預約代號") || notes.includes("時刻表") || notes.includes("自費") || notes.includes("航班")) {
+                processedNotes = processedNotes.replace(/重要預約代號/g, `<span class="highlight-booking">重要預約代號</span>`);
+                processedNotes = processedNotes.replace(/時刻表/g, `<span class="highlight-booking">時刻表</span>`);
+            }
+            
+            // 4. Simulated Story/Context (for extra depth)
+            let story = '';
+            if (notes.includes("通天閣")) story = '導遊註解：通天閣所在的「新世界」是復古昭和風情區，建議連同周邊商店街一起體驗。';
+            if (notes.includes("伏見稻荷")) story = '導遊註解：伏見稻荷大社的千本鳥居建議至少走到四分之一，感受其壯觀。';
+            if (notes.includes("東大寺")) story = '導遊註解：東大寺是世界最大木造建築，殿內的木柱有一個洞，傳說穿過可保平安。';
+
+            if (story) {
+                processedNotes += `<div class="highlight-story">${story}</div>`;
+            }
+
+            return processedNotes;
+        }
+
+        // --- Rendering Function ---
+
+        function renderItinerary() {
+            const container = document.getElementById('itinerary-list');
+            container.innerHTML = ''; 
+
+            itineraryData.forEach(day => {
+                const weather = getWeather(day.city);
+                
+                // Day Card Header
+                let dayHtml = `
+                    <div class="day-card bg-white rounded-xl shadow-lg mb-6 overflow-hidden">
+                        <div class="p-4 bg-[var(--color-primary)] text-white flex justify-between items-center rounded-t-xl">
+                            <h2 class="text-xl font-bold flex items-center">
+                                <i class="fa-solid ${day.icon} mr-3 text-[var(--color-secondary)]"></i>
+                                ${day.date} (${day.day}) - ${day.city}
+                            </h2>
+                            <div class="flex items-center text-sm">
+                                <i class="fa-solid ${weather.icon} weather-icon mr-2"></i>
+                                <span>${weather.status} | ${weather.temp}</span>
+                            </div>
+                        </div>
+                        <div class="p-4 space-y-3">
+                `;
+                
+                // Item Cards
+                day.items.forEach(item => {
+                    let cardClass = '';
+                    let iconClass = '';
+                    
+                    if (item.type === '景點') { cardClass = 'card-sightseeing'; iconClass = 'fa-binoculars'; }
+                    else if (item.type === '吃喝') { cardClass = 'card-food'; iconClass = 'fa-utensils'; }
+                    else if (item.type === '逛街') { cardClass = 'card-food'; iconClass = 'fa-shopping-bag'; } // Using food class for shopping too
+                    else if (item.type === '移動') { cardClass = 'card-move'; iconClass = 'fa-route'; }
+                    else { cardClass = 'card-info'; iconClass = 'fa-circle-info'; }
+
+                    const notes = simulateLLMNotes(item.notes);
+
+                    dayHtml += `
+                        <div class="p-3 bg-gray-50 rounded-lg shadow-sm flex items-start ${cardClass}">
+                            <div class="w-12 text-center pt-1 flex-shrink-0">
+                                <i class="fa-solid ${iconClass} text-[var(--color-primary)] text-lg"></i>
+                                <div class="text-xs font-semibold mt-1">${item.time}</div>
+                            </div>
+                            <div class="flex-grow ml-3">
+                                <h3 class="text-lg font-semibold text-gray-800">${item.location}</h3>
+                                <p class="text-xs text-gray-600 mt-1">${item.type} | ${item.highlight ? `<span class="text-xs font-bold text-[var(--color-secondary)]">${item.highlight}</span>` : ''}</p>
+                                <p class="text-sm mt-1 text-gray-700">${notes}</p>
+                            </div>
+                            ${item.nav ? `
+                                <a href="${getMapLink(item.location)}" target="_blank" class="nav-button p-2 text-sm rounded-full ml-3 flex-shrink-0">
+                                    <i class="fa-solid fa-map-location-dot mr-1"></i> 導航
+                                </a>` : ''}
+                        </div>
+                    `;
+                });
+
+                dayHtml += `</div></div>`;
+                container.innerHTML += dayHtml;
+            });
+        }
+
+        // --- Tab Switching Logic ---
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Initialize App
+        window.onload = function() {
+            renderItinerary();
+        };
+    </script>
+</body>
+</html>
+
